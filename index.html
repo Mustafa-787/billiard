@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<!--
+  🎱 بیلیارد | Billiard — 10-ball solo pool game
+  Created by MOSTAFA AZIZI · MIT License
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎱 بیلیارد</title>
+<meta name="description" content="بازی بیلیارد ۱۰ توپ تک‌نفره با فیزیک واقعی، راهنمای هدف‌گیری و صدا — ساخته‌شده توسط MOSTAFA AZIZI">
+<meta name="author" content="MOSTAFA AZIZI">
+<meta name="theme-color" content="#05080f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بیلیارد">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎱</text></svg>">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, #1e3a5f 0%, transparent 60%),
+      radial-gradient(circle at 50% 100%, #0f172a, #05080f 75%);
+    font-family: Vazirmatn, Tahoma, system-ui, sans-serif;
+    color: #e2e8f0;
+    padding: 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .app { width: 100%; max-width: 940px; }
+
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4b5563, #0b0f17 70%);
+    display: grid; place-items: center; font-size: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.1);
+  }
+  h1 { font-size: 19px; margin: 0; color: #e0f2fe; line-height: 1.2; }
+  .brand small { color: #7b8aa3; font-size: 11px; }
+
+  .stats { display: flex; gap: 8px; margin-inline-start: auto; flex-wrap: wrap; }
+  .chip {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px; padding: 5px 12px; min-width: 70px; text-align: center;
+  }
+  .chip span { display: block; font-size: 10.5px; color: #8696b0; }
+  .chip b { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+  .chip.score b { color: #fbbf24; }
+  .chip.best b { color: #4ade80; }
+
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    color: #e2e8f0; font-family: inherit; font-size: 12.5px; font-weight: bold;
+    padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    transition: transform .1s, background .15s, opacity .15s;
+  }
+  button:hover:not(:disabled) { background: rgba(125,211,252,.18); }
+  button:active:not(:disabled) { transform: scale(.95); }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  button.primary {
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+    color: #04202e; border: none;
+  }
+
+  .stage { position: relative; }
+  canvas {
+    display: block; width: 100%; height: auto;
+    border-radius: 22px; touch-action: none; cursor: crosshair;
+    box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.07);
+  }
+  canvas.grab { cursor: grab; }
+
+  #toast {
+    position: absolute; top: 12%; left: 50%;
+    transform: translate(-50%, -10px);
+    background: rgba(8, 15, 28, .88);
+    border: 1px solid rgba(125,211,252,.4);
+    padding: 9px 22px; border-radius: 40px;
+    font-weight: bold; font-size: 17px; color: #e0f2fe;
+    opacity: 0; pointer-events: none; white-space: nowrap;
+    transition: opacity .25s, transform .25s;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.good { border-color: rgba(250,204,21,.7); color: #fde68a; }
+  #toast.bad  { border-color: rgba(248,113,113,.7); color: #fecaca; }
+
+  #intro {
+    position: absolute; inset: auto 0 9% 0; text-align: center;
+    pointer-events: none; transition: opacity .5s;
+  }
+  #intro div {
+    display: inline-block; background: rgba(8,15,28,.78);
+    border: 1px solid rgba(255,255,255,.12);
+    padding: 10px 20px; border-radius: 14px; font-size: 14px; line-height: 1.9;
+    animation: float 2.2s ease-in-out infinite;
+  }
+  #intro.hide { opacity: 0; }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+
+  #win {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(3,8,18,.62); border-radius: 22px;
+    backdrop-filter: blur(3px);
+  }
+  #win.show { display: flex; animation: fade .4s; }
+  @keyframes fade { from { opacity: 0; } }
+  .card {
+    background: linear-gradient(180deg, #14233a, #0b1424);
+    border: 1px solid rgba(125,211,252,.35);
+    border-radius: 22px; padding: 26px 40px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,.7);
+    animation: pop .5s cubic-bezier(.2,1.4,.4,1);
+    min-width: 280px;
+  }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .card h2 { margin: 0 0 6px; font-size: 26px; color: #7dd3fc; }
+  .stars { font-size: 40px; letter-spacing: 6px; margin: 6px 0 10px; direction: ltr; }
+  .stars i { font-style: normal; filter: grayscale(1) opacity(.3); display: inline-block; }
+  .stars i.on { filter: none; animation: starIn .5s both; }
+  .stars i.on:nth-child(2) { animation-delay: .2s; }
+  .stars i.on:nth-child(3) { animation-delay: .4s; }
+  @keyframes starIn { from { transform: scale(0) rotate(-90deg); } }
+  .card p { margin: 4px 0; font-size: 16px; color: #cbd5e1; }
+  .card p b { color: #fff; }
+  .record { color: #4ade80 !important; font-weight: bold; }
+  .card button { margin-top: 14px; font-size: 15px; padding: 10px 28px; }
+
+  .dock {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-top: 12px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px; padding: 10px 14px;
+  }
+  .power { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; direction: rtl; }
+  .power label { font-size: 12.5px; color: #8696b0; white-space: nowrap; }
+  .meter {
+    position: relative; flex: 1; height: 16px; border-radius: 10px;
+    background: rgba(255,255,255,.09); overflow: hidden; direction: ltr;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.5);
+  }
+  #meterFill {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #4ade80, #facc15 55%, #ef4444);
+    clip-path: inset(0 100% 0 0);
+  }
+  #pct { width: 40px; text-align: left; font-weight: bold; font-size: 14px; direction: ltr; font-variant-numeric: tabular-nums; }
+  #status { font-size: 13px; font-weight: bold; min-width: 150px; text-align: end; }
+
+  .tray { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1 1 100%; min-height: 26px; }
+  .tray label { font-size: 12px; color: #8696b0; margin-inline-end: 4px; }
+  .tb {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 10px; font-weight: bold; color: #111;
+    box-shadow: inset -2px -3px 5px rgba(0,0,0,.45), inset 2px 2px 4px rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.4);
+    animation: drop .4s cubic-bezier(.2,1.5,.4,1);
+  }
+  .tb span { background: #f8fafc; border-radius: 50%; width: 12px; height: 12px; display: grid; place-items: center; font-size: 8px; }
+  @keyframes drop { from { transform: translateY(-14px) scale(.3); opacity: 0; } }
+
+  .hint { text-align: center; font-size: 12.5px; color: #7b8aa3; margin: 12px 0 0; line-height: 1.9; }
+  .hint b { color: #7dd3fc; }
+  .legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: 12px; color: #7b8aa3; margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+
+  .credit { text-align: center; font-size: 11.5px; color: #55657f; margin: 14px 0 2px; direction: ltr; letter-spacing: .3px; }
+  .credit b { color: #8aa0c4; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #intro div { animation: none; }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 16px; }
+    .chip { min-width: 58px; padding: 4px 8px; }
+    .chip b { font-size: 15px; }
+    #status { text-align: start; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">🎱</div>
+      <div><h1>بیلیارد</h1><small>۱۰ توپ · تک‌نفره</small></div>
+    </div>
+    <div class="stats">
+      <div class="chip"><span>ضربه</span><b id="shots">۰</b></div>
+      <div class="chip"><span>باقی‌مانده</span><b id="left">۱۰</b></div>
+      <div class="chip score"><span>امتیاز</span><b id="score">۰</b></div>
+      <div class="chip best"><span>رکورد ضربه</span><b id="best">—</b></div>
+    </div>
+    <div class="actions">
+      <button id="undo" title="بازگرداندن ضربه (U)">↩ برگشت</button>
+      <button id="guide" title="راهنمای هدف‌گیری (G)">🎯 راهنما: کامل</button>
+      <button id="sound" title="صدا (M)">🔊</button>
+      <button id="reset" class="primary" title="شروع دوباره (R)">شروع دوباره</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="game"></canvas>
+    <div id="toast"></div>
+    <div id="intro"><div>نشانگر را <b>پشت</b> توپ سفید بکش و رها کن<br>هرچه بیشتر بکشی، ضربه قوی‌تر است</div></div>
+    <div id="win">
+      <div class="card">
+        <h2>🎉 آفرین! میز پاک شد</h2>
+        <div class="stars"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+        <p>ضربه‌ها: <b id="wShots">0</b> &nbsp;·&nbsp; امتیاز: <b id="wScore">0</b></p>
+        <p id="wRecord" class="record"></p>
+        <button class="primary" id="again">بازی دوباره</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="power">
+      <label>قدرت ضربه</label>
+      <div class="meter"><div id="meterFill"></div></div>
+      <div id="pct">0%</div>
+    </div>
+    <div id="status">آماده</div>
+    <div class="tray"><label>جیب‌شده‌ها:</label><div id="tray" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  </div>
+
+  <p class="hint">
+    مسیر توپ سفید، محل برخورد، مسیر توپ هدف و انحراف توپ سفید پیش‌بینی می‌شوند —
+    جیبی که توپ هدف به آن می‌رود <b>سبز</b> می‌شود. چند توپ در یک ضربه = <b>کمبو</b>.
+  </p>
+  <div class="legend">
+    <span><i class="dot" style="background:#fff"></i> توپ سفید</span>
+    <span><i class="dot" style="background:#fbbf24"></i> توپ هدف</span>
+    <span><i class="dot" style="background:#7dd3fc"></i> انحراف توپ سفید</span>
+    <span>کلیدها: R شروع · U برگشت · G راهنما · M صدا</span>
+  </div>
+  <p class="credit">Created by <b>MOSTAFA AZIZI</b></p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const TAU = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const fa = n => Number(n).toLocaleString('fa-IR');
+
+  /* ================= تنظیمات ================= */
+  const canvas = $('game');
+  const ctx = canvas.getContext('2d');
+  const W = 900, H = 500;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * DPR; canvas.height = H * DPR;
+
+  const R = 11, RAIL = 36, CUSH = 12;
+  const P = { x: RAIL, y: RAIL, w: W - 2 * RAIL, h: H - 2 * RAIL };
+  const CX = P.x + P.w / 2, CY = P.y + P.h / 2;
+  const POCKET_R = 21, MAXPULL = 300, FRICTION = 0.65, STOP_SPEED = 10, STEP = 1 / 240;
+  const CUE_SPOT = { x: P.x + P.w * 0.22, y: CY };
+
+  const pockets = [
+    { x: P.x, y: P.y }, { x: CX, y: P.y }, { x: P.x + P.w, y: P.y },
+    { x: P.x, y: P.y + P.h }, { x: CX, y: P.y + P.h }, { x: P.x + P.w, y: P.y + P.h }
+  ];
+  const COLORS = ['#f2c200','#1a54d8','#e0261c','#7a2fbf','#f07c1e','#149c3c','#8b1a1a','#141414','#12b8c9','#e0559b'];
+
+  /* ================= ذخیره ================= */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('billiard.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('billiard.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let bestShots = store.get('best', null);
+  let hiScore = store.get('hi', 0);
+  let guide = store.get('guide', 2);          // ۰ خاموش، ۱ کوتاه، ۲ کامل
+  let soundOn = store.get('sound', true);
+
+  /* ================= صدا ================= */
+  let AC = null, noiseBuf = null, lastTick = 0;
+  function initAudio() {
+    if (!AC) {
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { AC = null; }
+    }
+    if (AC && AC.state === 'suspended') AC.resume();
+  }
+  function noise(vol, type, freq, dur, q) {
+    if (!AC || !soundOn) return;
+    const t = AC.currentTime;
+    const s = AC.createBufferSource(); s.buffer = noiseBuf;
+    const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = AC.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(AC.destination);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  function tone(vol, f0, f1, dur, type) {
+    if (!AC || !soundOn) return;
+    const t = AC.currentTime;
+    const o = AC.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = AC.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sndBall = v => {
+    const now = performance.now();
+    if (now - lastTick < 25) return; lastTick = now;
+    const k = Math.min(1, v / 900);
+    noise(0.12 + k * 0.5, 'highpass', 2800, 0.035);
+    tone(0.06 + k * 0.18, 2100, 700, 0.05, 'triangle');
+  };
+  const sndWall = v => { const k = Math.min(1, v / 900); noise(0.1 + k * 0.4, 'lowpass', 500, 0.09); };
+  const sndCue = p => { tone(0.25, 170, 60, 0.09); noise(0.15 + p * 0.5, 'highpass', 2000, 0.04); };
+  const sndPocket = () => { tone(0.3, 260, 80, 0.28); noise(0.2, 'lowpass', 700, 0.25); };
+  const sndWin = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(0.16, f, f * 1.005, 0.35, 'triangle'), i * 130));
+  const sndBad = () => tone(0.18, 220, 110, 0.35, 'sawtooth');
+
+  /* ================= وضعیت ================= */
+  let balls = [], cueBall = null;
+  let state = 'aim';                // aim | strike | roll | place | won
+  let shots = 0, score = 0;
+  let aiming = false;
+  let ptr = { x: 0, y: 0 };         // موقعیت نرم‌شدهٔ نشانگر (برای نمایش)
+  let tgt = { x: 0, y: 0 };         // موقعیت واقعی نشانگر
+  const setPtr = p => { ptr = { x: p.x, y: p.y }; tgt = { x: p.x, y: p.y }; };
+  let strike = null, snapshot = null;
+  let shotPotted = [], cueOut = false, shotFirst = true;
+  let potted = [];                  // توپ‌های جیب‌شده در کل بازی
+  let particles = [], texts = [], drops = [];
+  let time = 0, acc = 0;
+
+  /* ================= ابزارها ================= */
+  function rr(c, x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function dashed(x1, y1, x2, y2, color, dash, lw, off) {
+    ctx.save();
+    ctx.setLineDash(dash); ctx.lineDashOffset = off || 0;
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(x, y, ux, uy, size, color) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux));
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-size, size * .62); ctx.lineTo(-size, -size * .62); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+  const allStopped = () => balls.every(b => b.pocketed || (b.vx === 0 && b.vy === 0));
+  const leftCount = () => balls.filter(b => !b.isCue && !b.pocketed).length;
+
+  /* ================= رسم میز (یک‌بار) ================= */
+  const table = document.createElement('canvas');
+  table.width = W * DPR; table.height = H * DPR;
+
+  function buildTable() {
+    const t = table.getContext('2d');
+    t.scale(DPR, DPR);
+
+    // چوب
+    const wg = t.createLinearGradient(0, 0, 0, H);
+    wg.addColorStop(0, '#85522a'); wg.addColorStop(.5, '#5e3718'); wg.addColorStop(1, '#3a2110');
+    rr(t, 0, 0, W, H, 26); t.fillStyle = wg; t.fill();
+
+    t.save(); rr(t, 0, 0, W, H, 26); t.clip();
+    for (let i = 0; i < 170; i++) {
+      const y = Math.random() * H;
+      const dark = Math.random() < .55;
+      t.strokeStyle = dark ? `rgba(25,10,0,${.04 + Math.random() * .07})` : `rgba(255,200,140,${.025 + Math.random() * .05})`;
+      t.lineWidth = .5 + Math.random() * 1.6;
+      t.beginPath(); t.moveTo(0, y);
+      for (let x = 0; x <= W; x += 50) t.lineTo(x, y + Math.sin(x * .012 + i) * 3);
+      t.stroke();
+    }
+    t.restore();
+
+    rr(t, 1.5, 1.5, W - 3, H - 3, 25); t.strokeStyle = 'rgba(255,225,180,.28)'; t.lineWidth = 2; t.stroke();
+    rr(t, CUSH + 8, CUSH + 8, W - 2 * (CUSH + 8), H - 2 * (CUSH + 8), 10);
+    t.strokeStyle = 'rgba(0,0,0,.5)'; t.lineWidth = 3; t.stroke();
+
+    // چاهک زیر کوشن‌ها
+    rr(t, P.x - CUSH, P.y - CUSH, P.w + 2 * CUSH, P.h + 2 * CUSH, 6);
+    t.fillStyle = '#053a26'; t.fill();
+
+    // ماهوت
+    const cg = t.createRadialGradient(CX, CY, 40, CX, CY, W * .62);
+    cg.addColorStop(0, '#16a56a'); cg.addColorStop(.6, '#0d7d4d'); cg.addColorStop(1, '#075a38');
+    t.fillStyle = cg; t.fillRect(P.x, P.y, P.w, P.h);
+
+    // بافت ماهوت
+    const nc = document.createElement('canvas'); nc.width = nc.height = 120;
+    const nctx = nc.getContext('2d'), id = nctx.createImageData(120, 120);
+    for (let i = 0; i < id.data.length; i += 4) {
+      const v = Math.random() * 255;
+      id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 20;
+    }
+    nctx.putImageData(id, 0, 0);
+    t.fillStyle = t.createPattern(nc, 'repeat'); t.fillRect(P.x, P.y, P.w, P.h);
+
+    // نور مرکزی
+    const lg = t.createRadialGradient(CX, CY - 20, 10, CX, CY, W * .5);
+    lg.addColorStop(0, 'rgba(255,255,230,.16)'); lg.addColorStop(1, 'rgba(0,0,0,.18)');
+    t.fillStyle = lg; t.fillRect(P.x, P.y, P.w, P.h);
+
+    // خط و نقطه‌ها
+    const hx = P.x + P.w * .22;
+    t.strokeStyle = 'rgba(255,255,255,.10)'; t.lineWidth = 1.5;
+    t.beginPath(); t.moveTo(hx, P.y); t.lineTo(hx, P.y + P.h); t.stroke();
+    t.fillStyle = 'rgba(255,255,255,.18)';
+    [[hx, CY], [P.x + P.w * .70, CY]].forEach(([x, y]) => { t.beginPath(); t.arc(x, y, 2.5, 0, TAU); t.fill(); });
+
+    // کوشن
+    const k = CUSH * .8;
+    function cushion(o1, o2, i1, i2, n) {
+      const gx0 = (o1[0] + o2[0]) / 2, gy0 = (o1[1] + o2[1]) / 2;
+      const gx1 = (i1[0] + i2[0]) / 2, gy1 = (i1[1] + i2[1]) / 2;
+      // سایهٔ روی ماهوت
+      const sg = t.createLinearGradient(gx1, gy1, gx1 + n[0] * 8, gy1 + n[1] * 8);
+      sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      t.beginPath();
+      t.moveTo(i1[0], i1[1]); t.lineTo(i2[0], i2[1]);
+      t.lineTo(i2[0] + n[0] * 8, i2[1] + n[1] * 8); t.lineTo(i1[0] + n[0] * 8, i1[1] + n[1] * 8);
+      t.closePath(); t.fillStyle = sg; t.fill();
+      // بدنه
+      const g = t.createLinearGradient(gx0, gy0, gx1, gy1);
+      g.addColorStop(0, '#07553a'); g.addColorStop(1, '#10905a');
+      t.beginPath(); t.moveTo(o1[0], o1[1]); t.lineTo(o2[0], o2[1]); t.lineTo(i2[0], i2[1]); t.lineTo(i1[0], i1[1]); t.closePath();
+      t.fillStyle = g; t.fill();
+      t.beginPath(); t.moveTo(i1[0], i1[1]); t.lineTo(i2[0], i2[1]);
+      t.strokeStyle = 'rgba(255,255,255,.22)'; t.lineWidth = 1.4; t.stroke();
+    }
+    const hA = [P.x + POCKET_R + 3, CX - POCKET_R - 1], hB = [CX + POCKET_R + 1, P.x + P.w - POCKET_R - 3];
+    [hA, hB].forEach(([a, b]) => {
+      cushion([a, P.y - CUSH], [b, P.y - CUSH], [a + k, P.y], [b - k, P.y], [0, 1]);
+      cushion([a, P.y + P.h + CUSH], [b, P.y + P.h + CUSH], [a + k, P.y + P.h], [b - k, P.y + P.h], [0, -1]);
+    });
+    const va = P.y + POCKET_R + 3, vb = P.y + P.h - POCKET_R - 3;
+    cushion([P.x - CUSH, va], [P.x - CUSH, vb], [P.x, va + k], [P.x, vb - k], [1, 0]);
+    cushion([P.x + P.w + CUSH, va], [P.x + P.w + CUSH, vb], [P.x + P.w, va + k], [P.x + P.w, vb - k], [-1, 0]);
+
+    // جیب‌ها
+    for (const p of pockets) {
+      const rg = t.createRadialGradient(p.x, p.y, POCKET_R * .5, p.x, p.y, POCKET_R + 6);
+      rg.addColorStop(0, '#000'); rg.addColorStop(.75, '#1a1008'); rg.addColorStop(1, '#6b5530');
+      t.beginPath(); t.arc(p.x, p.y, POCKET_R + 5, 0, TAU); t.fillStyle = rg; t.fill();
+      const ig = t.createRadialGradient(p.x - 4, p.y - 4, 2, p.x, p.y, POCKET_R);
+      ig.addColorStop(0, '#1b1b1b'); ig.addColorStop(1, '#000');
+      t.beginPath(); t.arc(p.x, p.y, POCKET_R, 0, TAU); t.fillStyle = ig; t.fill();
+    }
+
+    // الماس‌های روی چوب
+    function diamond(x, y) {
+      t.save(); t.translate(x, y); t.rotate(Math.PI / 4);
+      t.fillStyle = '#f3e9cc'; t.shadowColor = 'rgba(0,0,0,.6)'; t.shadowBlur = 2; t.shadowOffsetY = 1;
+      t.fillRect(-2.6, -2.6, 5.2, 5.2); t.restore();
+    }
+    const mid = (P.y - CUSH) / 2;
+    [1, 2, 3, 5, 6, 7].forEach(i => {
+      diamond(P.x + P.w * i / 8, mid);
+      diamond(P.x + P.w * i / 8, H - mid);
+    });
+    [1, 2, 3].forEach(i => {
+      const y = P.y + P.h * i / 4;
+      diamond(mid, y); diamond(W - mid, y);
+    });
+  }
+  buildTable();
+
+  // اسپرایت‌های ازپیش‌ساخته: سایه و براقی توپ (به‌جای ساخت گرادیان در هر فریم)
+  function makeSprite(half, draw) {
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.ceil(half * 2 * DPR);
+    const g = c.getContext('2d'); g.scale(DPR, DPR);
+    draw(g, half);
+    return c;
+  }
+  const SHADOW_HALF = 20, GLOSS_HALF = 12;
+  const shadowSprite = makeSprite(SHADOW_HALF, (g, h) => {
+    const sg = g.createRadialGradient(h + 3, h + 4, R * .3, h + 3, h + 4, R * 1.3);
+    sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(h + 3, h + 4, R * 1.3, 0, TAU); g.fill();
+  });
+  const glossSprite = makeSprite(GLOSS_HALF, (g, h) => {
+    const r = R;
+    g.save();
+    g.beginPath(); g.arc(h, h, r, 0, TAU); g.clip();
+    const sh = g.createRadialGradient(h - r * .25, h - r * .3, r * .35, h, h, r);
+    sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.5)');
+    g.fillStyle = sh; g.fillRect(h - r, h - r, 2 * r, 2 * r);
+    const hl = g.createRadialGradient(h - r * .38, h - r * .42, 0, h - r * .38, h - r * .42, r * .6);
+    hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl; g.fillRect(h - r, h - r, 2 * r, 2 * r);
+    g.restore();
+    g.beginPath(); g.arc(h - r * .4, h - r * .45, r * .13, 0, TAU);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+  });
+
+  /* ================= توپ‌ها ================= */
+  function mkBall(x, y, color, num, isCue) {
+    const nx = (Math.random() - .5) * .25, ny = (Math.random() - .5) * .25;
+    const l = Math.hypot(nx, ny, 1);
+    return { x, y, px: x, py: y, vx: 0, vy: 0, color, num, isCue: !!isCue, pocketed: false, nx: nx / l, ny: ny / l, nz: 1 / l };
+  }
+  function roll(b, dx, dy) {
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1e-4) return;
+    const th = dist / R, ax = -dy / dist, ay = dx / dist;
+    const c = Math.cos(th), s = Math.sin(th);
+    const { nx, ny, nz } = b;
+    const k = (ax * nx + ay * ny) * (1 - c);
+    let X = nx * c + ay * nz * s + ax * k;
+    let Y = ny * c - ax * nz * s + ay * k;
+    let Z = nz * c + (ax * ny - ay * nx) * s;
+    const l = Math.hypot(X, Y, Z) || 1;
+    b.nx = X / l; b.ny = Y / l; b.nz = Z / l;
+  }
+
+  function resetGame() {
+    balls = []; shots = 0; score = 0; potted = [];
+    aiming = false; cueOut = false; strike = null; snapshot = null;
+    particles = []; texts = []; drops = [];
+    cueBall = mkBall(CUE_SPOT.x, CUE_SPOT.y, '#ffffff', 0, true);
+    balls.push(cueBall);
+
+    const order = COLORS.map((c, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+
+    const ax = P.x + P.w * .70, sp = 2 * R + .7, rowH = sp * Math.sqrt(3) / 2;
+    let idx = 0;
+    for (let row = 0; row < 4; row++) for (let j = 0; j <= row; j++) {
+      const n = order[idx++];
+      balls.push(mkBall(ax + row * rowH, CY - row * sp / 2 + j * sp, COLORS[n], n + 1));
+    }
+    state = 'aim';
+    $('win').classList.remove('show');
+    renderTray(); updateHUD();
+    setPtr({ x: cueBall.x - 120, y: cueBall.y });
+  }
+
+  /* ================= جلوه‌ها ================= */
+  function emit(x, y, color, n, speed, life, g, size) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, s = speed * (.3 + Math.random() * .7);
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life, max: life, color, g: g || 0, size: size || 2 });
+    }
+  }
+  function floatText(x, y, txt, col) { texts.push({ x, y, txt, col, t: 0 }); }
+  function updateFX(dt) {
+    for (const p of particles) {
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= .985;
+    }
+    particles = particles.filter(p => p.life > 0);
+    for (const t of texts) t.t += dt;
+    texts = texts.filter(t => t.t < 1.4);
+    for (const d of drops) d.t += dt;
+    drops = drops.filter(d => d.t < d.dur);
+  }
+
+  /* ================= فیزیک ================= */
+  function physics(dt) {
+    for (const b of balls) {
+      if (b.pocketed) continue;
+      const ox = b.x, oy = b.y;
+      b.px = ox; b.py = oy;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > 0) {
+        if (sp < STOP_SPEED) { b.vx = 0; b.vy = 0; }
+        else {
+          const ns = Math.max(0, sp * Math.exp(-FRICTION * dt) - 26 * dt);
+          const f = ns / sp; b.vx *= f; b.vy *= f;
+          roll(b, b.x - ox, b.y - oy);
+        }
+      }
+
+      // دیواره
+      let hit = 0;
+      if (b.x < P.x + R)       { b.x = P.x + R;       hit = Math.abs(b.vx); b.vx =  Math.abs(b.vx) * .86; }
+      if (b.x > P.x + P.w - R) { b.x = P.x + P.w - R; hit = Math.abs(b.vx); b.vx = -Math.abs(b.vx) * .86; }
+      if (b.y < P.y + R)       { b.y = P.y + R;       hit = Math.max(hit, Math.abs(b.vy)); b.vy =  Math.abs(b.vy) * .86; }
+      if (b.y > P.y + P.h - R) { b.y = P.y + P.h - R; hit = Math.max(hit, Math.abs(b.vy)); b.vy = -Math.abs(b.vy) * .86; }
+      if (hit > 60) sndWall(hit);
+    }
+
+    // برخورد توپ‌ها
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i]; if (a.pocketed) continue;
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j]; if (b.pocketed) continue;
+        let dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+        const minD = 2 * R;
+        if (dist === 0) { dx = .01; dy = 0; dist = .01; }
+        if (dist >= minD) continue;
+        const nx = dx / dist, ny = dy / dist, ov = minD - dist;
+        a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn > 0) continue;
+        const imp = -(1 + .96) * vn / 2;
+        a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+        if (-vn > 40) {
+          sndBall(-vn);
+          if (-vn > 220) emit(a.x + nx * R, a.y + ny * R, '#fff7c2', 4, 120, .25, 0, 1.6);
+        }
+      }
+    }
+
+    // جیب‌ها
+    for (const b of balls) {
+      if (b.pocketed) continue;
+      for (const p of pockets) {
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (d < POCKET_R + 12 && d > 0) {
+          const sp = Math.hypot(b.vx, b.vy);
+          if (sp < 520) { b.vx += (p.x - b.x) / d * 700 * dt; b.vy += (p.y - b.y) / d * 700 * dt; }
+        }
+        if (d < POCKET_R - 2) {
+          b.pocketed = true; b.vx = b.vy = 0;
+          drops.push({ b: { ...b }, px: p.x, py: p.y, t: 0, dur: .3 });
+          emit(p.x, p.y, b.isCue ? '#ffffff' : b.color, 16, 170, .55, 200, 2.4);
+          sndPocket();
+          if (b.isCue) cueOut = true; else shotPotted.push({ b, px: p.x, py: p.y });
+          break;
+        }
+      }
+    }
+  }
+
+  /* ================= جریان ضربه ================= */
+  function takeSnapshot() {
+    snapshot = {
+      balls: balls.map(b => ({ x: b.x, y: b.y, pocketed: b.pocketed })),
+      score, potted: potted.slice()
+    };
+    $('undo').disabled = false;
+  }
+  function undoShot() {
+    if (!snapshot || state !== 'aim' && state !== 'place') return;
+    balls.forEach((b, i) => { const s = snapshot.balls[i]; b.x = s.x; b.y = s.y; b.pocketed = s.pocketed; b.vx = b.vy = 0; });
+    score = snapshot.score; potted = snapshot.potted;
+    snapshot = null; state = 'aim'; $('undo').disabled = true;
+    renderTray(); updateHUD(); say('ضربه برگردانده شد (ضربه حساب می‌شود)', '');
+  }
+
+  function beginStrike() {
+    const dx = cueBall.x - ptr.x, dy = cueBall.y - ptr.y, d = Math.hypot(dx, dy);
+    if (d < 15) return;                              // انصراف
+    const power = Math.min(d, MAXPULL) / MAXPULL;
+    takeSnapshot();
+    strike = { t: 0, dur: .11, ux: dx / d, uy: dy / d, power };
+    state = 'strike'; shots++; updateHUD();
+  }
+  function fireShot() {
+    const speed = 200 + strike.power * 1350;
+    cueBall.vx = strike.ux * speed; cueBall.vy = strike.uy * speed;
+    sndCue(strike.power);
+    emit(cueBall.x + strike.ux * R, cueBall.y + strike.uy * R, '#bfe9ff', 5, 90, .2, 0, 1.6);
+    shotPotted = []; cueOut = false; acc = 0;
+    state = 'roll';
+  }
+  function endShot() {
+    let msg = '', cls = '';
+    const n = shotPotted.length;
+    if (n) {
+      const sum = shotPotted.reduce((s, o) => s + o.b.num, 0);
+      const pts = sum * n;
+      score += pts;
+      shotPotted.forEach(o => potted.push({ color: o.b.color, num: o.b.num }));
+      const last = shotPotted[n - 1];
+      floatText(Math.min(W - 60, Math.max(60, last.px)), Math.min(H - 80, Math.max(90, last.py + (last.py < CY ? 40 : -40))), '+' + fa(pts), '#fde047');
+      msg = n > 1 ? `🔥 کمبو ×${fa(n)}  +${fa(pts)}` : `✔ +${fa(pts)}`;
+      cls = 'good';
+    }
+    if (cueOut) {
+      score = Math.max(0, score - 5);
+      msg = (msg ? msg + ' · ' : '') + 'توپ سفید جیب شد −۵';
+      cls = 'bad'; sndBad();
+    }
+    renderTray(); updateHUD();
+    if (msg) say(msg, cls);
+
+    if (leftCount() === 0) { winGame(); return; }
+    if (cueOut) startPlace(); else state = 'aim';
+  }
+  function startPlace() {
+    cueBall.pocketed = false; cueBall.vx = cueBall.vy = 0;
+    cueBall.x = cueBall.px = CUE_SPOT.x; cueBall.y = cueBall.py = CUE_SPOT.y;
+    setPtr({ x: CUE_SPOT.x, y: CUE_SPOT.y });
+    state = 'place';
+  }
+  function placeValid(p) {
+    if (p.x < P.x + R + 2 || p.x > P.x + P.w - R - 2 || p.y < P.y + R + 2 || p.y > P.y + P.h - R - 2) return false;
+    for (const b of balls) if (!b.isCue && !b.pocketed && Math.hypot(b.x - p.x, b.y - p.y) < 2 * R + 3) return false;
+    return true;
+  }
+  function clampPos(p) {
+    return {
+      x: Math.max(P.x + R + 2, Math.min(P.x + P.w - R - 2, p.x)),
+      y: Math.max(P.y + R + 2, Math.min(P.y + P.h - R - 2, p.y))
+    };
+  }
+  function winGame() {
+    state = 'won';
+    const stars = shots <= 14 ? 3 : shots <= 22 ? 2 : 1;
+    let rec = '';
+    if (bestShots === null || shots < bestShots) { bestShots = shots; store.set('best', bestShots); rec = '🏆 رکورد جدید: کمترین ضربه!'; }
+    if (score > hiScore) { hiScore = score; store.set('hi', hiScore); rec = rec || '🏆 بیشترین امتیاز تا امروز!'; }
+    $('wShots').textContent = fa(shots); $('wScore').textContent = fa(score);
+    $('wRecord').textContent = rec;
+    document.querySelectorAll('.stars i').forEach((el, i) => el.classList.toggle('on', i < stars));
+    sndWin();
+    for (let i = 0; i < 140; i++) {
+      particles.push({
+        x: W / 2, y: CY - 40, vx: (Math.random() - .5) * 700, vy: -200 - Math.random() * 520,
+        life: 2.2, max: 2.2, g: 520, size: 2.5 + Math.random() * 2.5,
+        color: COLORS[i % COLORS.length]
+      });
+    }
+    setTimeout(() => $('win').classList.add('show'), 700);
+    updateHUD();
+  }
+
+  /* ================= HUD ================= */
+  let toastTimer = 0;
+  function say(text, cls) {
+    const t = $('toast');
+    t.textContent = text; t.className = 'show ' + (cls || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1700);
+  }
+  function updateHUD() {
+    $('shots').textContent = fa(shots);
+    $('left').textContent = fa(leftCount());
+    $('score').textContent = fa(score);
+    $('best').textContent = bestShots === null ? '—' : fa(bestShots);
+  }
+  function renderTray() {
+    const tr = $('tray'); tr.innerHTML = '';
+    potted.forEach(p => {
+      const d = document.createElement('div'); d.className = 'tb';
+      d.style.background = p.color;
+      d.innerHTML = '<span>' + p.num + '</span>';
+      tr.appendChild(d);
+    });
+  }
+  const guideLabels = ['خاموش', 'کوتاه', 'کامل'];
+  function syncButtons() {
+    $('guide').textContent = '🎯 راهنما: ' + guideLabels[guide];
+    $('sound').textContent = soundOn ? '🔊' : '🔇';
+  }
+  function setStatus() {
+    const el = $('status'); let s, c;
+    if (state === 'won') { s = 'پایان بازی'; c = '#4ade80'; }
+    else if (state === 'place') { s = 'توپ سفید را بگذار'; c = '#fbbf24'; }
+    else if (state === 'roll' || state === 'strike') { s = 'در حال حرکت…'; c = '#8696b0'; }
+    else if (aiming && currentPower() > 0) { s = 'رها کن تا ضربه بخورد'; c = '#7dd3fc'; }
+    else { s = 'آماده — بکش و رها کن'; c = '#4ade80'; }
+    if (el.textContent !== s) { el.textContent = s; el.style.color = c; }
+  }
+  function currentPower() {
+    if (state === 'strike') return strike.power;
+    if (!aiming || state !== 'aim') return 0;
+    const d = Math.hypot(cueBall.x - ptr.x, cueBall.y - ptr.y);
+    return d < 15 ? 0 : Math.min(d, MAXPULL) / MAXPULL;
+  }
+
+  /* ================= پیش‌بینی ================= */
+  function traceRay(sx, sy, ux, uy, ignore, maxLen) {
+    let bestT = maxLen, bestBall = null;
+    for (const b of balls) {
+      if (b.pocketed || ignore.indexOf(b) !== -1) continue;
+      const cx = b.x - sx, cy = b.y - sy, proj = cx * ux + cy * uy;
+      if (proj <= 0) continue;
+      const perp2 = cx * cx + cy * cy - proj * proj, rr2 = 4 * R * R;
+      if (perp2 > rr2) continue;
+      const t = proj - Math.sqrt(rr2 - perp2);
+      if (t < 1e-3) continue;
+      if (t < bestT) { bestT = t; bestBall = b; }
+    }
+    let wallT = maxLen, nx = 0, ny = 0;
+    if (ux > 1e-6) { const t = (P.x + P.w - R - sx) / ux; if (t > 1e-3 && t < wallT) { wallT = t; nx = -1; ny = 0; } }
+    else if (ux < -1e-6) { const t = (P.x + R - sx) / ux; if (t > 1e-3 && t < wallT) { wallT = t; nx = 1; ny = 0; } }
+    if (uy > 1e-6) { const t = (P.y + P.h - R - sy) / uy; if (t > 1e-3 && t < wallT) { wallT = t; nx = 0; ny = -1; } }
+    else if (uy < -1e-6) { const t = (P.y + R - sy) / uy; if (t > 1e-3 && t < wallT) { wallT = t; nx = 0; ny = 1; } }
+    if (bestBall && bestT <= wallT) return { type: 'ball', ball: bestBall, t: bestT, x: sx + ux * bestT, y: sy + uy * bestT };
+    return { type: 'wall', t: wallT, x: sx + ux * wallT, y: sy + uy * wallT, nx, ny };
+  }
+
+  function drawGuide(power) {
+    const dx = cueBall.x - ptr.x, dy = cueBall.y - ptr.y, d = Math.hypot(dx, dy);
+    if (d < 15 || guide === 0) return;
+    const ux = dx / d, uy = dy / d, off = -time * 36;
+    const hit = traceRay(cueBall.x, cueBall.y, ux, uy, [cueBall], 2000);
+
+    dashed(cueBall.x + ux * (R + 2), cueBall.y + uy * (R + 2), hit.x, hit.y, 'rgba(255,255,255,.88)', [10, 8], 2.4, off);
+
+    if (hit.type === 'ball') {
+      const b = hit.ball;
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(hit.x, hit.y, R, 0, TAU);
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+      if (guide < 2) return;
+
+      let nx = b.x - hit.x, ny = b.y - hit.y; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      const objHit = traceRay(b.x, b.y, nx, ny, [b, cueBall], 1500);
+
+      // جیبی که توپ هدف به آن می‌رود
+      for (const p of pockets) {
+        const vx = p.x - b.x, vy = p.y - b.y, proj = vx * nx + vy * ny;
+        if (proj <= 0 || proj > objHit.t + 40) continue;
+        if (Math.abs(vx * ny - vy * nx) > POCKET_R - 4) continue;
+        if (objHit.type === 'ball' && objHit.t < proj - 15) continue;
+        const pulse = .55 + .25 * Math.sin(time * 8);
+        const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, POCKET_R + 16);
+        g.addColorStop(0, `rgba(74,222,128,${pulse})`); g.addColorStop(1, 'rgba(74,222,128,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, POCKET_R + 16, 0, TAU); ctx.fill();
+      }
+
+      dashed(b.x, b.y, objHit.x, objHit.y, 'rgba(251,191,36,.95)', [9, 7], 3, off);
+      arrow(objHit.x - nx * 4, objHit.y - ny * 4, nx, ny, 11, 'rgba(251,191,36,.95)');
+
+      const dot = ux * nx + uy * ny;
+      let tx = ux - nx * dot, ty = uy - ny * dot; const tl = Math.hypot(tx, ty);
+      if (tl > .02) {
+        tx /= tl; ty /= tl;
+        const cueHit = traceRay(hit.x, hit.y, tx, ty, [b, cueBall], 700);
+        dashed(hit.x, hit.y, cueHit.x, cueHit.y, 'rgba(125,211,252,.85)', [6, 8], 2, off);
+        arrow(cueHit.x - tx * 4, cueHit.y - ty * 4, tx, ty, 9, 'rgba(125,211,252,.9)');
+      }
+    } else if (guide === 2) {
+      const dw = ux * hit.nx + uy * hit.ny, rx = ux - 2 * dw * hit.nx, ry = uy - 2 * dw * hit.ny;
+      dashed(hit.x, hit.y, hit.x + rx * 120, hit.y + ry * 120, 'rgba(125,211,252,.55)', [6, 8], 2, off);
+      ctx.beginPath(); ctx.arc(hit.x, hit.y, 3.5, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+    }
+
+    if (power > .02) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cueBall.x, cueBall.y, R + 6, -Math.PI / 2, -Math.PI / 2 + TAU * power);
+      ctx.strokeStyle = power > .75 ? '#f87171' : power > .4 ? '#fbbf24' : '#4ade80';
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ================= رسم توپ و چوب ================= */
+  function drawBall(b, scale, alpha, ox, oy) {
+    scale = scale || 1;
+    const x = ox === undefined ? b.x : ox, y = oy === undefined ? b.y : oy, r = R * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+
+    ctx.drawImage(shadowSprite, x - SHADOW_HALF * scale, y - SHADOW_HALF * scale, SHADOW_HALF * 2 * scale, SHADOW_HALF * 2 * scale);
+
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.save(); ctx.clip();
+    ctx.fillStyle = b.color; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+
+    let nx = b.nx, ny = b.ny, nz = b.nz;
+    if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const cx = x + nx * r * .92, cy = y + ny * r * .92, ang = Math.atan2(ny, nx), sx = Math.max(nz, .05);
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(ang); ctx.scale(sx, 1);
+    if (b.num) {
+      ctx.beginPath(); ctx.arc(0, 0, r * .58, 0, TAU); ctx.fillStyle = '#f8fafc'; ctx.fill();
+      if (nz > .4) {
+        ctx.rotate(-ang);
+        ctx.fillStyle = '#111827';
+        ctx.font = `bold ${Math.round(r * .8)}px Tahoma, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(b.num), 0, .5);
+      }
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, r * .14, 0, TAU); ctx.fillStyle = '#c0392b'; ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();   // پایان clip
+
+    ctx.drawImage(glossSprite, x - GLOSS_HALF * scale, y - GLOSS_HALF * scale, GLOSS_HALF * 2 * scale, GLOSS_HALF * 2 * scale);
+    ctx.restore();
+  }
+
+  function drawCue(ux, uy, gap) {
+    const sx = cueBall.x - ux * (R + gap), sy = cueBall.y - uy * (R + gap);
+    const L = 270, ex = sx - ux * L, ey = sy - uy * L;
+    const px = -uy, py = ux;
+    const tw = 2.4, bw = 5.2;
+    const poly = (ox, oy) => {
+      ctx.beginPath();
+      ctx.moveTo(sx + px * tw + ox, sy + py * tw + oy); ctx.lineTo(ex + px * bw + ox, ey + py * bw + oy);
+      ctx.lineTo(ex - px * bw + ox, ey - py * bw + oy); ctx.lineTo(sx - px * tw + ox, sy - py * tw + oy);
+      ctx.closePath();
+    };
+    ctx.save();
+    poly(4, 5); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+    const g = ctx.createLinearGradient(sx, sy, ex, ey);
+    g.addColorStop(0, '#f0d9a8'); g.addColorStop(.35, '#d9a962'); g.addColorStop(.7, '#8a5a2b'); g.addColorStop(.72, '#2a1a10'); g.addColorStop(1, '#16100a');
+    poly(0, 0); ctx.fillStyle = g; ctx.fill();
+    // لوله و نوک
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = tw * 2 + .4;
+    ctx.beginPath(); ctx.moveTo(sx - ux * 2, sy - uy * 2); ctx.lineTo(sx - ux * 9, sy - uy * 9); ctx.stroke();
+    ctx.strokeStyle = '#4a90c2'; ctx.lineWidth = tw * 2;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * 2.5, sy - uy * 2.5); ctx.stroke();
+    // براق
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx - ux * 12 + px * 1, sy - uy * 12 + py * 1); ctx.lineTo(ex + px * 2, ey + py * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ================= رندر ================= */
+  const meterFill = $('meterFill'), pctEl = $('pct');
+  let lastPct = -1, lastCursor = '';
+  function render() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(table, 0, 0, W, H);
+
+    const canAim = state === 'aim' && !cueBall.pocketed;
+    const power = currentPower();
+
+    if (canAim && aiming) drawGuide(power);
+
+    // درون‌یابی بین گام‌های فیزیک برای حرکت نرم‌تر روی نمایشگرهای ۹۰/۱۲۰/۱۴۴ هرتز
+    const ia = state === 'roll' ? Math.min(1, acc / STEP) : 1;
+    for (const b of balls) {
+      if (b.pocketed) continue;
+      let ix = b.x, iy = b.y;
+      if (ia < 1) {
+        const ddx = b.x - b.px, ddy = b.y - b.py;
+        if (ddx * ddx + ddy * ddy < 400) { ix = b.px + ddx * ia; iy = b.py + ddy * ia; }
+      }
+      drawBall(b, 1, 1, ix, iy);
+    }
+
+    // افتادن در جیب
+    for (const d of drops) {
+      const k = d.t / d.dur, e = k * k;
+      const o = { ...d.b, x: d.b.x + (d.px - d.b.x) * e, y: d.b.y + (d.py - d.b.y) * e };
+      drawBall(o, 1 - .45 * k, 1 - Math.max(0, (k - .6) / .4));
+    }
+
+    // حلقهٔ ضربانی وقتی آماده است
+    if (canAim && !aiming) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cueBall.x, cueBall.y, R + 5 + Math.sin(time * 4) * 1.6, 0, TAU);
+      ctx.strokeStyle = `rgba(125,211,252,${.35 + .2 * Math.sin(time * 4)})`; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+
+    // چوب
+    if (state === 'aim' && aiming && !cueBall.pocketed) {
+      const dx = cueBall.x - ptr.x, dy = cueBall.y - ptr.y, d = Math.hypot(dx, dy);
+      if (d >= 15) drawCue(dx / d, dy / d, 5 + power * 58);
+    } else if (state === 'strike') {
+      const k = Math.min(1, strike.t / strike.dur);
+      drawCue(strike.ux, strike.uy, (5 + strike.power * 58) * (1 - k * k));
+    }
+
+    // جای‌گذاری توپ سفید
+    if (state === 'place') {
+      const p = clampPos(ptr), ok = placeValid(p);
+      ctx.save();
+      ctx.globalAlpha = .75;
+      drawBall({ ...cueBall, x: p.x, y: p.y }, 1, .8);
+      ctx.beginPath(); ctx.arc(p.x, p.y, R + 6, 0, TAU);
+      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -time * 20;
+      ctx.strokeStyle = ok ? '#4ade80' : '#f87171'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.restore();
+    }
+
+    // ذرات
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // متن‌های شناور
+    for (const t of texts) {
+      const k = t.t / 1.4;
+      ctx.save();
+      ctx.globalAlpha = 1 - k * k;
+      ctx.font = 'bold 26px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineJoin = 'round';
+      ctx.strokeText(t.txt, t.x, t.y - k * 46);
+      ctx.fillStyle = t.col; ctx.fillText(t.txt, t.x, t.y - k * 46);
+      ctx.restore();
+    }
+
+    // قدرت و وضعیت
+    const pc = Math.round(power * 100);
+    if (pc !== lastPct) {                       // فقط وقتی مقدار عوض شد DOM را لمس کن
+      lastPct = pc;
+      meterFill.style.clipPath = `inset(0 ${100 - pc}% 0 0)`;
+      pctEl.textContent = pc + '%';
+      pctEl.style.color = power > .75 ? '#f87171' : power > .4 ? '#fbbf24' : '#7dd3fc';
+    }
+    setStatus();
+    const cur = state === 'place' ? 'grab' : 'crosshair';
+    if (cur !== lastCursor) { lastCursor = cur; canvas.style.cursor = cur; }
+  }
+
+  /* ================= ورودی ================= */
+  let rect = canvas.getBoundingClientRect();
+  const updateRect = () => { rect = canvas.getBoundingClientRect(); };
+  window.addEventListener('resize', updateRect);
+  window.addEventListener('scroll', updateRect, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(updateRect).observe(canvas);
+
+  function getPos(e) {
+    return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
+  }
+  canvas.addEventListener('pointerdown', e => {
+    initAudio(); updateRect();
+    setPtr(getPos(e));
+    if (state === 'aim' && !cueBall.pocketed) {
+      aiming = true; $('intro').classList.add('hide');
+    }
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!aiming && state !== 'place') return;
+    tgt = getPos(e);
+    e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('pointerup', e => {
+    if (aiming) { aiming = false; beginStrike(); return; }
+    if (state === 'place' && e.target === canvas) {
+      setPtr(getPos(e));
+      const p = clampPos(ptr);
+      if (placeValid(p)) {
+        cueBall.x = cueBall.px = p.x; cueBall.y = cueBall.py = p.y; state = 'aim';
+        setPtr({ x: p.x - 120, y: p.y });
+      } else say('اینجا جا نیست؛ جای خالی‌تری انتخاب کن', 'bad');
+    }
+  });
+  window.addEventListener('pointercancel', () => { aiming = false; });
+
+  $('reset').addEventListener('click', () => { initAudio(); resetGame(); });
+  $('again').addEventListener('click', () => { initAudio(); resetGame(); });
+  $('undo').addEventListener('click', undoShot);
+  $('guide').addEventListener('click', () => { guide = (guide + 2) % 3; store.set('guide', guide); syncButtons(); });
+  $('sound').addEventListener('click', () => { initAudio(); soundOn = !soundOn; store.set('sound', soundOn); syncButtons(); });
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.code) {                       // با e.code روی کیبورد فارسی هم کار می‌کند
+      case 'KeyR': initAudio(); resetGame(); break;
+      case 'KeyU': undoShot(); break;
+      case 'KeyG': $('guide').click(); break;
+      case 'KeyM': $('sound').click(); break;
+    }
+  });
+
+  /* ================= حلقهٔ بازی ================= */
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(.05, Math.max(0, (t - last) / 1000));
+    last = t; time = t / 1000;
+
+    if (state === 'strike') {
+      strike.t += dt;
+      if (strike.t >= strike.dur) fireShot();
+    } else if (state === 'roll') {
+      acc += dt;
+      while (acc >= STEP) { physics(STEP); acc -= STEP; }
+      if (allStopped()) endShot();
+    }
+    updateFX(dt);
+    if (aiming || state === 'place') {      // نرم‌کردن حرکت نشانگر (بدون تأخیر محسوس)
+      const k = 1 - Math.exp(-dt * 38);
+      ptr.x += (tgt.x - ptr.x) * k; ptr.y += (tgt.y - ptr.y) * k;
+    } else { ptr.x = tgt.x; ptr.y = tgt.y; }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  syncButtons();
+  $('undo').disabled = true;
+  resetGame();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
