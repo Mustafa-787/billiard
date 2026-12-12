@@ -1,6 +1,6 @@
 /* Service worker — Billiard PWA · Created by MOSTAFA AZIZI */
 /* نسخهٔ برنامه: با هر انتشار همراه APP_VERSION در index.html عوض می‌شود */
-const CACHE = 'billiard-v1.2.0';
+const CACHE = 'billiard-v1.2.2';
 const ASSETS = [
   './',
   './index.html',

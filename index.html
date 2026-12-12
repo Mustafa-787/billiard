@@ -2,7 +2,7 @@
 <!--
   🎱 بیلیارد | Billiard — 10-ball solo pool game
   Created by MOSTAFA AZIZI · MIT License
-  Version 1.2.0
+  Version 1.2.2
 -->
 <html lang="fa" dir="rtl">
 <head>
@@ -11,7 +11,7 @@
 <title>🎱 بیلیارد</title>
 <meta name="description" content="بازی بیلیارد ۱۰ توپ تک‌نفره و دو نفره با فیزیک واقعی، راهنمای هدف‌گیری و صدا — ساخته‌شده توسط MOSTAFA AZIZI">
 <meta name="author" content="MOSTAFA AZIZI">
-<meta name="version" content="1.2.0">
+<meta name="version" content="1.2.2">
 <meta name="theme-color" content="#05080f">
 <link rel="manifest" href="manifest.json">
 <meta name="color-scheme" content="dark">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بیلیارد">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgogIDxyYWRpYWxHcmFkaWVudCBpZD0iZmVsdCIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iODAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyZmJkNzgiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzEzOGE1MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2NDAyYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjA2ZjMzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzZlM2IxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkzNTUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJiOCIgY3g9IjM2JSIgY3k9IjMwJSIgcj0iNzglIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2YTc0ODMiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzFiMjEyYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0MDYwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJ5ZWwiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMjdhIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YyYjcwNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlhNmEwMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3ZDZlIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Q0MmExYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZlMGYwOCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJobCIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjg1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iY3VlIiB4MT0iMCIgeTE9IjAiIHgyPSItMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YxZDlhOCIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZDZhNDVlIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiM2YjNhMTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyZDE1MGEiLz48L2xpbmVhckdyYWRpZW50PgogIDxjbGlwUGF0aCBpZD0iY2xpcCI+PHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2Ii8+PC9jbGlwUGF0aD4KPC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI3dvb2QpIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMyIvPgo8cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iODYiIGZpbGw9InVybCgjZmVsdCkiLz4KPHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuNCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXApIj4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MiAzMTEpIHJvdGF0ZSgtNDApIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI2LC05IC0zNDAsLTE3IC0zNDAsMTcgNiw5IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggMTIpIi8+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtNyAtMzQwLC0xNSAtMzQwLDE1IDAsNyIgZmlsbD0idXJsKCNjdWUpIi8+CiAgICAgIDxyZWN0IHg9Ii0yNCIgeT0iLTgiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNmNGYxZWEiLz4KICAgICAgPHJlY3QgeD0iLTgiIHk9Ii04LjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjE2LjgiIHJ4PSIzIiBmaWxsPSIjMmY4NmQ2Ii8+CiAgICA8L2c+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjQwMCIgcj0iNDQiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4zMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyAxMCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjQ0IiBmaWxsPSJ1cmwoI3llbCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjE3IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGVsbGlwc2UgY3g9IjM4OCIgY3k9IjM3OCIgcng9IjE0IiByeT0iOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjU1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzg4IDM3OCkiLz4KICA8Y2lyY2xlIGN4PSIzMTYiIGN5PSI0MzAiIHI9IjQwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgMTApIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSI0MCIgZmlsbD0idXJsKCNyZWQpIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSIxNSIgZmlsbD0iI2Y2ZjdmOSIvPgogIDxlbGxpcHNlIGN4PSIzMDIiIGN5PSI0MTAiIHJ4PSIxMiIgcnk9IjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzAyIDQxMCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjMyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxNikiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0idXJsKCNiOCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjU4IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjAxIiByPSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjQzIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGVsbGlwc2UgY3g9IjIzNiIgY3k9IjE1OCIgcng9IjQwIiByeT0iMjIiIGZpbGw9InVybCgjaGwpIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzIgMjM2IDE1OCkiLz48L3N2Zz4=">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -327,7 +327,7 @@
 <div class="app">
   <header>
     <div class="brand">
-      <div class="logo"><img src="icons/icon-192.png" alt="" width="40" height="40"></div>
+      <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgogIDxyYWRpYWxHcmFkaWVudCBpZD0iZmVsdCIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iODAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyZmJkNzgiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzEzOGE1MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2NDAyYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjA2ZjMzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzZlM2IxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkzNTUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJiOCIgY3g9IjM2JSIgY3k9IjMwJSIgcj0iNzglIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2YTc0ODMiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzFiMjEyYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0MDYwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJ5ZWwiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMjdhIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YyYjcwNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlhNmEwMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3ZDZlIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Q0MmExYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZlMGYwOCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJobCIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjg1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iY3VlIiB4MT0iMCIgeTE9IjAiIHgyPSItMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YxZDlhOCIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZDZhNDVlIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiM2YjNhMTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyZDE1MGEiLz48L2xpbmVhckdyYWRpZW50PgogIDxjbGlwUGF0aCBpZD0iY2xpcCI+PHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2Ii8+PC9jbGlwUGF0aD4KPC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI3dvb2QpIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMyIvPgo8cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iODYiIGZpbGw9InVybCgjZmVsdCkiLz4KPHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuNCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXApIj4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MiAzMTEpIHJvdGF0ZSgtNDApIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI2LC05IC0zNDAsLTE3IC0zNDAsMTcgNiw5IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggMTIpIi8+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtNyAtMzQwLC0xNSAtMzQwLDE1IDAsNyIgZmlsbD0idXJsKCNjdWUpIi8+CiAgICAgIDxyZWN0IHg9Ii0yNCIgeT0iLTgiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNmNGYxZWEiLz4KICAgICAgPHJlY3QgeD0iLTgiIHk9Ii04LjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjE2LjgiIHJ4PSIzIiBmaWxsPSIjMmY4NmQ2Ii8+CiAgICA8L2c+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjQwMCIgcj0iNDQiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4zMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyAxMCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjQ0IiBmaWxsPSJ1cmwoI3llbCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjE3IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGVsbGlwc2UgY3g9IjM4OCIgY3k9IjM3OCIgcng9IjE0IiByeT0iOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjU1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzg4IDM3OCkiLz4KICA8Y2lyY2xlIGN4PSIzMTYiIGN5PSI0MzAiIHI9IjQwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgMTApIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSI0MCIgZmlsbD0idXJsKCNyZWQpIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSIxNSIgZmlsbD0iI2Y2ZjdmOSIvPgogIDxlbGxpcHNlIGN4PSIzMDIiIGN5PSI0MTAiIHJ4PSIxMiIgcnk9IjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzAyIDQxMCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjMyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxNikiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0idXJsKCNiOCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjU4IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjAxIiByPSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjQzIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGVsbGlwc2UgY3g9IjIzNiIgY3k9IjE1OCIgcng9IjQwIiByeT0iMjIiIGZpbGw9InVybCgjaGwpIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzIgMjM2IDE1OCkiLz48L3N2Zz4=" alt="" width="40" height="40"></div>
       <div><h1>بیلیارد</h1><small>۱۰ توپ · تک‌نفره</small></div>
     </div>
     <div class="stats">
@@ -423,7 +423,7 @@
   const TAU = Math.PI * 2;
   const $ = id => document.getElementById(id);
   const fa = n => Number(n).toLocaleString('fa-IR');
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.2';
   $('ver').textContent = $('verModal').textContent = 'v' + APP_VERSION;
 
   /* ================= تنظیمات ================= */
@@ -1391,7 +1391,7 @@
   });
   window.addEventListener('pointercancel', () => { aiming = false; });
 
-  $('reset').addEventListener('click', () => { initAudio(); resetGame(); });
+  $('reset').addEventListener('click', () => { initAudio(); restartRequest(); });
   $('again').addEventListener('click', () => { initAudio(); resetGame(); });
   $('undo').addEventListener('click', undoShot);
   $('guide').addEventListener('click', () => { guide = (guide + 2) % 3; store.set('guide', guide); syncButtons(); });
@@ -1412,6 +1412,8 @@
     aiming = false; syncModal(); modal.classList.add('show');
   }
   function closeModal() { modal.classList.remove('show'); if (document.activeElement) document.activeElement.blur(); }
+  // «شروع دوباره»: در حالت دو نفره پنجرهٔ انتخاب حالت/نام بازیکن‌ها باز می‌شود؛ در تک‌نفره مستقیم شروع می‌شود
+  function restartRequest() { if (isDuo()) openModal(); else resetGame(); }
   $('modeBtn').addEventListener('click', () => { initAudio(); openModal(); });
   $('wMode').addEventListener('click', openModal);
   $('mSolo').addEventListener('click', () => { pendMode = 'solo'; syncModal(); });
@@ -1442,7 +1444,7 @@
     if (e.target && e.target.tagName === 'INPUT') return;
     if (modal.classList.contains('show')) { if (e.code === 'Escape') $('mClose').click(); return; }
     switch (e.code) {                       // با e.code روی کیبورد فارسی هم کار می‌کند
-      case 'KeyR': initAudio(); resetGame(); break;
+      case 'KeyR': initAudio(); restartRequest(); break;
       case 'KeyU': undoShot(); break;
       case 'KeyG': $('guide').click(); break;
       case 'KeyM': $('sound').click(); break;

@@ -8,7 +8,7 @@
 **A 10-ball pool game, single and two-player — zero dependencies**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-1.2.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.2-blue)
 ![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas-orange)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-blue)
 
@@ -152,4 +152,4 @@ Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safar
 
 ## Versioning
 
-Semantic Versioning — see [CHANGELOG.md](CHANGELOG.md). Current version: **1.2.0**.
+Semantic Versioning — see [CHANGELOG.md](CHANGELOG.md). Current version: **1.2.2**.
