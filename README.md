@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🎱 بیلیارد | Billiard
+<img src="icons/icon-192.png" width="110" alt="Billiard logo">
+
+# بیلیارد | Billiard
 
 **بازی بیلیارد ۱۰ توپ تک‌نفره — فقط یک فایل HTML، بدون هیچ وابستگی**
 **A single-player 10-ball pool game — one HTML file, zero dependencies**
@@ -26,7 +28,8 @@ Created by **MOSTAFA AZIZI**
 - جلوه‌های صوتی (با Web Audio، بدون فایل صوتی)
 - رابط فارسی راست‌به‌چپ، سازگار با موبایل و لمسی
 - رندر روان: اسپرایت‌های کش‌شده، درون‌یابی حرکت، نرم‌سازی نشانگر
-- **PWA**: قابل نصب روی گوشی و کامپیوتر و کارکرد آفلاین
+- **PWA**: قابل نصب روی گوشی و کامپیوتر، کارکرد آفلاین، آیکون اختصاصی برای همه‌ی دستگاه‌ها
+- **نمایش خودکار**: روی موبایل عمودی میز تمام‌صفحه می‌شود؛ افقی و دسکتاپ هم خودکار تنظیم می‌شود
 
 ### اجرا
 فایل `index.html` را در مرورگر باز کنید. نیازی به نصب یا سرور نیست.
@@ -70,7 +73,8 @@ Created by **MOSTAFA AZIZI**
 - Procedural sound effects (Web Audio — no audio files)
 - RTL Persian UI, mobile and touch friendly
 - Smooth rendering: cached ball sprites, motion interpolation, aim smoothing
-- **PWA**: installable on phone and desktop, works offline
+- **PWA**: installable on phone and desktop, works offline, dedicated icons for every device
+- **Auto layout**: portrait phones get a full-screen vertical table; landscape and desktop adapt automatically
 
 ### Run
 Just open `index.html` in a browser. No build step, no server.
@@ -108,7 +112,9 @@ Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safar
 ├── index.html                  # the whole game (HTML + CSS + JS)
 ├── manifest.json               # PWA manifest
 ├── sw.js                       # service worker (offline)
-├── icons/                      # PWA icons
+├── favicon.ico
+├── icons/                      # logo + PWA icons (any / maskable / monochrome / apple)
+├── screenshots/                # install-dialog screenshots
 ├── README.md
 ├── LICENSE                     # MIT — © MOSTAFA AZIZI
 ├── .gitignore
