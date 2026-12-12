@@ -4,10 +4,11 @@
 
 # بیلیارد | Billiard
 
-**بازی بیلیارد ۱۰ توپ تک‌نفره — فقط یک فایل HTML، بدون هیچ وابستگی**
-**A single-player 10-ball pool game — one HTML file, zero dependencies**
+**بازی بیلیارد ۱۰ توپ، تک‌نفره و دو نفره — بدون هیچ وابستگی**
+**A 10-ball pool game, single and two-player — zero dependencies**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas-orange)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-blue)
 
@@ -20,6 +21,7 @@ Created by **MOSTAFA AZIZI**
 ## فارسی
 
 ### ویژگی‌ها
+- **حالت دو نفره** روی یک دستگاه با قوانین بیلیارد ده‌توپ (نوبت، خطا، توپ در دست)
 - فیزیک واقعی: برخورد توپ‌ها، بازتاب از کوشن، اصطکاک و چرخش توپ
 - راهنمای هدف‌گیری: مسیر توپ سفید، نقطه‌ی برخورد، مسیر توپ هدف و انحراف توپ سفید
 - جیبی که توپ هدف به آن می‌رود سبز می‌شود
@@ -34,7 +36,16 @@ Created by **MOSTAFA AZIZI**
 ### اجرا
 فایل `index.html` را در مرورگر باز کنید. نیازی به نصب یا سرور نیست.
 
-### نحوه‌ی بازی
+### حالت دو نفره
+با دکمه‌ی **🎮 حالت** (یا کلید `T`) «دو نفره» را انتخاب کن و نام بازیکن‌ها را بنویس. قوانین (ده‌توپ):
+1. هر ضربه باید اول به **کم‌شماره‌ترین توپ** روی میز بخورد.
+2. توپ را قانونی جیب کنی، **دوباره می‌زنی**؛ وگرنه نوبت حریف است.
+3. بعد از برخورد، یا باید توپی جیب شود یا یک توپ به دیواره بخورد.
+4. **خطا** (جیب‌شدن توپ سفید، برخورد اول اشتباه، نخوردن به توپ یا دیواره): حریف توپ سفید را هرجای میز می‌گذارد.
+5. جیب‌کردن **توپ ۱۰** در ضربه‌ی قانونی = برد. در ضربه‌ی خطا، توپ ۱۰ سر جایش برمی‌گردد.
+6. برنده، دست بعد را شروع می‌کند.
+
+### نحوه‌ی بازی (تک‌نفره)
 1. روی توپ سفید بزنید و **به سمت عقب** بکشید (مثل کشیدن چوب).
 2. هرچه بیشتر بکشید، ضربه قوی‌تر است.
 3. رها کنید تا ضربه زده شود.
@@ -46,6 +57,7 @@ Created by **MOSTAFA AZIZI**
 | کلید | عملکرد |
 |------|--------|
 | `R` | شروع دوباره |
+| `T` | انتخاب حالت (تک‌نفره / دو نفره) |
 | `U` | برگشت ضربه |
 | `G` | تغییر حالت راهنما (خاموش / کوتاه / کامل) |
 | `M` | قطع و وصل صدا |
@@ -65,6 +77,7 @@ Created by **MOSTAFA AZIZI**
 ## English
 
 ### Features
+- **Two-player mode** on one device with 10-ball rules (turns, fouls, ball-in-hand)
 - Realistic physics: ball collisions, cushion bounces, friction and ball spin
 - Aiming guide: cue path, contact point, object-ball path and cue-ball deflection
 - The pocket the target ball is heading to glows green
@@ -79,7 +92,16 @@ Created by **MOSTAFA AZIZI**
 ### Run
 Just open `index.html` in a browser. No build step, no server.
 
-### How to play
+### Two-player mode
+Tap **🎮 Mode** (or press `T`), choose "Two players" and enter the names. Rules (10-ball):
+1. Every shot must first hit the **lowest-numbered ball** on the table.
+2. Legally pocket a ball and you **shoot again**; otherwise it's your opponent's turn.
+3. After contact, a ball must be pocketed or any ball must hit a cushion.
+4. **Foul** (scratch, wrong first contact, no contact, no cushion): the opponent places the cue ball anywhere.
+5. Legally pocketing the **10-ball** wins. If it drops on a foul, it is re-spotted.
+6. The winner breaks the next rack.
+
+### How to play (single player)
 1. Press on the table and drag **backwards** from the cue ball, like pulling a cue.
 2. The farther you drag, the stronger the shot.
 3. Release to shoot.
@@ -91,6 +113,7 @@ Pocketing the cue ball costs 5 points and you place it again.
 | Key | Action |
 |-----|--------|
 | `R` | Restart |
+| `T` | Choose mode (single / two players) |
 | `U` | Undo shot |
 | `G` | Cycle guide mode (off / short / full) |
 | `M` | Toggle sound |
@@ -116,6 +139,7 @@ Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safar
 ├── icons/                      # logo + PWA icons (any / maskable / monochrome / apple)
 ├── screenshots/                # install-dialog screenshots
 ├── README.md
+├── CHANGELOG.md                # version history (SemVer)
 ├── LICENSE                     # MIT — © MOSTAFA AZIZI
 ├── .gitignore
 ├── .gitattributes
@@ -125,3 +149,7 @@ Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safar
 ## License
 
 [MIT](LICENSE) © 2026 **MOSTAFA AZIZI**
+
+## Versioning
+
+Semantic Versioning — see [CHANGELOG.md](CHANGELOG.md). Current version: **1.2.0**.
