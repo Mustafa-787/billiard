@@ -8,7 +8,7 @@
 **10-ball (solo) and 8-ball (two-player) pool — zero dependencies**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-1.3.0-blue)
+![Version](https://img.shields.io/badge/version-1.3.1-blue)
 ![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas-orange)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-blue)
 
@@ -63,6 +63,7 @@ Created by **MOSTAFA AZIZI**
 | `U` | برگشت ضربه |
 | `G` | تغییر حالت راهنما (خاموش / کوتاه / کامل) |
 | `M` | قطع و وصل صدا |
+| `F` | تمام‌صفحه |
 
 کلیدها روی کیبورد فارسی هم کار می‌کنند.
 
@@ -121,6 +122,7 @@ Pocketing the cue ball costs 5 points and you place it again.
 | `U` | Undo shot |
 | `G` | Cycle guide mode (off / short / full) |
 | `M` | Toggle sound |
+| `F` | Fullscreen |
 
 ### Install as an app (PWA)
 Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safari) use Share → "Add to Home Screen".
@@ -156,4 +158,4 @@ Open the GitHub Pages URL; on Android/Chrome use "Install app", on iPhone (Safar
 
 ## Versioning
 
-Semantic Versioning — see [CHANGELOG.md](CHANGELOG.md). Current version: **1.3.0**.
+Semantic Versioning — see [CHANGELOG.md](CHANGELOG.md). Current version: **1.3.1**.
