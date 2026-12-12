@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <!--
-  🎱 بیلیارد | Billiard — 10-ball solo pool game
+  🎱 بیلیارد | Billiard — pool game: solo 10-ball + two-player 8-ball
   Created by MOSTAFA AZIZI · MIT License
-  Version 1.2.2
+  Version 1.3.0
 -->
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>🎱 بیلیارد</title>
-<meta name="description" content="بازی بیلیارد ۱۰ توپ تک‌نفره و دو نفره با فیزیک واقعی، راهنمای هدف‌گیری و صدا — ساخته‌شده توسط MOSTAFA AZIZI">
+<meta name="description" content="بازی بیلیارد: ۱۰ توپ تک‌نفره و ۸-بال دو نفره با فیزیک واقعی، راهنمای هدف‌گیری و صدا — ساخته‌شده توسط MOSTAFA AZIZI">
 <meta name="author" content="MOSTAFA AZIZI">
-<meta name="version" content="1.2.2">
+<meta name="version" content="1.3.0">
 <meta name="theme-color" content="#05080f">
 <link rel="manifest" href="manifest.json">
 <meta name="color-scheme" content="dark">
@@ -282,6 +282,11 @@
   .chip.pl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; margin: 0 auto; color: var(--pc); font-weight: bold; }
   .chip.pl.active { border-color: var(--pc); background: var(--pcbg); box-shadow: 0 0 0 1px var(--pc), 0 0 16px var(--pcbg); }
   .chip.pl.active span::before { content: '▶ '; }
+  .chip.pl .cg { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .gi { width: 11px; height: 11px; border-radius: 50%; display: none; flex: none; box-shadow: inset -1px -1px 2px rgba(0,0,0,.35); }
+  .gi.solid { display: inline-block; background: #e2e8f0; }
+  .gi.stripe { display: inline-block; background: linear-gradient(#f8fafc 0 28%, #94a3b8 28% 72%, #f8fafc 72%); }
+  .gi.eight { display: inline-block; background: #111; }
   #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   #modal {
@@ -328,15 +333,15 @@
   <header>
     <div class="brand">
       <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgogIDxyYWRpYWxHcmFkaWVudCBpZD0iZmVsdCIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iODAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyZmJkNzgiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzEzOGE1MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2NDAyYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjA2ZjMzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzZlM2IxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkzNTUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJiOCIgY3g9IjM2JSIgY3k9IjMwJSIgcj0iNzglIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2YTc0ODMiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzFiMjEyYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0MDYwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJ5ZWwiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMjdhIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YyYjcwNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlhNmEwMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN4PSIzNiUiIGN5PSIzMCUiIHI9Ijc4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3ZDZlIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Q0MmExYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZlMGYwOCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJobCIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjg1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iY3VlIiB4MT0iMCIgeTE9IjAiIHgyPSItMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YxZDlhOCIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZDZhNDVlIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiM2YjNhMTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyZDE1MGEiLz48L2xpbmVhckdyYWRpZW50PgogIDxjbGlwUGF0aCBpZD0iY2xpcCI+PHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2Ii8+PC9jbGlwUGF0aD4KPC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI3dvb2QpIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMyIvPgo8cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iODYiIGZpbGw9InVybCgjZmVsdCkiLz4KPHJlY3QgeD0iMzAiIHk9IjMwIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjQ1MiIgcng9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuNCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXApIj4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MiAzMTEpIHJvdGF0ZSgtNDApIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI2LC05IC0zNDAsLTE3IC0zNDAsMTcgNiw5IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggMTIpIi8+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtNyAtMzQwLC0xNSAtMzQwLDE1IDAsNyIgZmlsbD0idXJsKCNjdWUpIi8+CiAgICAgIDxyZWN0IHg9Ii0yNCIgeT0iLTgiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNmNGYxZWEiLz4KICAgICAgPHJlY3QgeD0iLTgiIHk9Ii04LjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjE2LjgiIHJ4PSIzIiBmaWxsPSIjMmY4NmQ2Ii8+CiAgICA8L2c+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjQwMCIgcj0iNDQiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4zMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyAxMCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjQ0IiBmaWxsPSJ1cmwoI3llbCkiLz4KICA8Y2lyY2xlIGN4PSI0MDQiIGN5PSI0MDAiIHI9IjE3IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGVsbGlwc2UgY3g9IjM4OCIgY3k9IjM3OCIgcng9IjE0IiByeT0iOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjU1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzg4IDM3OCkiLz4KICA8Y2lyY2xlIGN4PSIzMTYiIGN5PSI0MzAiIHI9IjQwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMzAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgMTApIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSI0MCIgZmlsbD0idXJsKCNyZWQpIi8+CiAgPGNpcmNsZSBjeD0iMzE2IiBjeT0iNDMwIiByPSIxNSIgZmlsbD0iI2Y2ZjdmOSIvPgogIDxlbGxpcHNlIGN4PSIzMDIiIGN5PSI0MTAiIHJ4PSIxMiIgcnk9IjciIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzAyIDQxMCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjMyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxNikiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjEyMiIgZmlsbD0idXJsKCNiOCkiLz4KICA8Y2lyY2xlIGN4PSIyODgiIGN5PSIyMjIiIHI9IjU4IiBmaWxsPSIjZjZmN2Y5Ii8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjAxIiByPSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGNpcmNsZSBjeD0iMjg4IiBjeT0iMjQzIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjE3IiBzdHJva2Utd2lkdGg9IjExIi8+CiAgPGVsbGlwc2UgY3g9IjIzNiIgY3k9IjE1OCIgcng9IjQwIiByeT0iMjIiIGZpbGw9InVybCgjaGwpIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzIgMjM2IDE1OCkiLz48L3N2Zz4=" alt="" width="40" height="40"></div>
-      <div><h1>بیلیارد</h1><small>۱۰ توپ · تک‌نفره</small></div>
+      <div><h1>بیلیارد</h1><small id="subtitle">۱۰ توپ · تک‌نفره</small></div>
     </div>
     <div class="stats">
       <div class="chip"><span>ضربه</span><b id="shots">۰</b></div>
       <div class="chip"><span>باقی‌مانده</span><b id="left">۱۰</b></div>
       <div class="chip score"><span>امتیاز</span><b id="score">۰</b></div>
       <div class="chip best"><span>رکورد ضربه</span><b id="best">—</b></div>
-      <div class="chip pl p1" id="p1chip" style="--pc:#38bdf8;--pcbg:rgba(56,189,248,.18)"><span id="p1name">بازیکن ۱</span><b id="p1cnt">۰</b></div>
-      <div class="chip pl p2" id="p2chip" style="--pc:#fbbf24;--pcbg:rgba(251,191,36,.18)"><span id="p2name">بازیکن ۲</span><b id="p2cnt">۰</b></div>
+      <div class="chip pl p1" id="p1chip" style="--pc:#38bdf8;--pcbg:rgba(56,189,248,.18)"><span id="p1name">بازیکن ۱</span><div class="cg"><em class="gi" id="p1gi"></em><b id="p1cnt">—</b></div></div>
+      <div class="chip pl p2" id="p2chip" style="--pc:#fbbf24;--pcbg:rgba(251,191,36,.18)"><span id="p2name">بازیکن ۲</span><div class="cg"><em class="gi" id="p2gi"></em><b id="p2cnt">—</b></div></div>
     </div>
     <div class="actions">
       <button id="undo" title="بازگرداندن ضربه (U)">↩ برگشت</button>
@@ -375,16 +380,18 @@
         <div id="duoForm" hidden>
           <label class="nf"><i style="background:#38bdf8"></i><input id="n1" maxlength="14" placeholder="بازیکن ۱" autocomplete="off" enterkeyhint="next"></label>
           <label class="nf"><i style="background:#fbbf24"></i><input id="n2" maxlength="14" placeholder="بازیکن ۲" autocomplete="off" enterkeyhint="done"></label>
-          <p class="minfo">دو نفر روی همین دستگاه نوبتی بازی می‌کنند. اولین نفر شروع می‌کند.</p>
+          <p class="minfo">بیلیارد ۸-بال با ۱۵ توپ (تمام‌رنگ و راه‌راه). دو نفر روی همین دستگاه نوبتی بازی می‌کنند؛ نفر اول شروع می‌کند.</p>
           <details class="rules">
-            <summary>📖 قوانین (بیلیارد ده‌توپ)</summary>
+            <summary>📖 قوانین (بیلیارد ۸-بال)</summary>
             <ol>
-              <li>هر ضربه باید اول به <b>کم‌شماره‌ترین توپ</b> روی میز بخورد.</li>
-              <li>اگر توپی را قانونی جیب کنی <b>دوباره می‌زنی</b>؛ وگرنه نوبت حریف است.</li>
-              <li>بعد از برخورد، یا باید توپی جیب شود یا یک توپ به دیواره بخورد.</li>
-              <li><b>خطا</b> (جیب‌شدن توپ سفید، برخورد اول اشتباه، نخوردن به توپ یا دیواره): حریف توپ سفید را <b>هرجای میز</b> بخواهد می‌گذارد.</li>
-              <li>جیب‌کردن <b>توپ ۱۰</b> در ضربه‌ی قانونی = <b>برد</b>. اگر در ضربه‌ی خطا جیب شود، سر جایش برمی‌گردد.</li>
-              <li>برنده، بازی بعدی را شروع می‌کند.</li>
+              <li>۱۵ توپ: <b>تمام‌رنگ ۱ تا ۷</b>، <b>راه‌راه ۹ تا ۱۵</b> و توپ سیاه <b>۸</b>. بعد از ضربه‌ی شروع، میز «باز» است.</li>
+              <li>اولین توپ رنگی که قانونی جیب شود، گروه تو را مشخص می‌کند؛ گروه حریف می‌شود بقیه.</li>
+              <li>هر ضربه باید اول به یکی از <b>توپ‌های گروه خودت</b> بخورد (در میز باز: هر توپی جز ۸). بعد از برخورد باید توپی جیب شود یا توپی به دیواره بخورد.</li>
+              <li>توپ گروه خودت را جیب کنی <b>دوباره می‌زنی</b>؛ وگرنه نوبت حریف است.</li>
+              <li><b>خطا</b> (جیب‌شدن توپ سفید، برخورد اول اشتباه، نخوردن به توپ یا دیواره): حریف توپ سفید را <b>هرجای میز</b> می‌گذارد.</li>
+              <li>بعد از جیب‌کردن همه‌ی توپ‌های گروهت، توپ <b>۸</b> را جیب کن تا برنده شوی.</li>
+              <li>جیب‌شدن توپ ۸ زودتر از موعد یا همراه با خطا = <b>باخت</b>. اگر در ضربه‌ی شروع جیب شود، سر جایش برمی‌گردد.</li>
+              <li>برنده، دست بعد را شروع می‌کند.</li>
             </ol>
           </details>
         </div>
@@ -423,7 +430,7 @@
   const TAU = Math.PI * 2;
   const $ = id => document.getElementById(id);
   const fa = n => Number(n).toLocaleString('fa-IR');
-  const APP_VERSION = '1.2.2';
+  const APP_VERSION = '1.3.0';
   $('ver').textContent = $('verModal').textContent = 'v' + APP_VERSION;
 
   /* ================= تنظیمات ================= */
@@ -444,6 +451,7 @@
   const CX = P.x + P.w / 2, CY = P.y + P.h / 2;
   const POCKET_R = 21, MAXPULL = 300, FRICTION = 0.65, STOP_SPEED = 10, STEP = 1 / 240;
   const CUE_SPOT = { x: P.x + P.w * 0.22, y: CY };
+  const FOOT_X = P.x + P.w * 0.68;      // نوک مثلث ۸-بال (خال پایین)
 
   const pockets = [
     { x: P.x, y: P.y }, { x: CX, y: P.y }, { x: P.x + P.w, y: P.y },
@@ -531,6 +539,9 @@
   let names = store.get('names', DEF_NAMES.slice());
   let turn = 0, duoStarter = 0, pc = [0, 0], wins = [0, 0];
   let firstContact = null, railAfter = false, lowestAtShot = 1;
+  let grp = [null, null], isBreak = true;           // گروه هر بازیکن: 'solid' | 'stripe' | null (میز باز)
+  const grpOf = n => n === 8 ? 'eight' : n < 8 ? 'solid' : 'stripe';
+  const remaining = g => balls.filter(b => !b.isCue && !b.pocketed && grpOf(b.num) === g).length;
   const isDuo = () => mode === 'duo';
   const pname = i => names[i];
 
@@ -709,28 +720,39 @@
   });
 
   /* ================= توپ‌ها ================= */
-  function mkBall(x, y, color, num, isCue) {
+  function mkBall(x, y, color, num, isCue, stripe) {
     const nx = (Math.random() - .5) * .25, ny = (Math.random() - .5) * .25;
     const l = Math.hypot(nx, ny, 1);
-    return { x, y, px: x, py: y, vx: 0, vy: 0, color, num, isCue: !!isCue, pocketed: false, nx: nx / l, ny: ny / l, nz: 1 / l };
+    const b = { x, y, px: x, py: y, vx: 0, vy: 0, color, num, isCue: !!isCue, pocketed: false, nx: nx / l, ny: ny / l, nz: 1 / l, stripe: !!stripe };
+    if (stripe) {                                   // محور کمربند راه‌راه: عمود بر نقطه‌ی شماره
+      const rx = Math.random() - .5, ry = Math.random() - .5, rz = Math.random() - .5;
+      const d = rx * b.nx + ry * b.ny + rz * b.nz;
+      let X = rx - d * b.nx, Y = ry - d * b.ny, Z = rz - d * b.nz; const m = Math.hypot(X, Y, Z) || 1;
+      b.sx = X / m; b.sy = Y / m; b.sz = Z / m;
+    }
+    return b;
   }
   function roll(b, dx, dy) {
     const dist = Math.hypot(dx, dy);
     if (dist < 1e-4) return;
     const th = dist / R, ax = -dy / dist, ay = dx / dist;
     const c = Math.cos(th), s = Math.sin(th);
-    const { nx, ny, nz } = b;
-    const k = (ax * nx + ay * ny) * (1 - c);
-    let X = nx * c + ay * nz * s + ax * k;
-    let Y = ny * c - ax * nz * s + ay * k;
-    let Z = nz * c + (ax * ny - ay * nx) * s;
-    const l = Math.hypot(X, Y, Z) || 1;
-    b.nx = X / l; b.ny = Y / l; b.nz = Z / l;
+    const rot = (nx, ny, nz) => {
+      const k = (ax * nx + ay * ny) * (1 - c);
+      const X = nx * c + ay * nz * s + ax * k;
+      const Y = ny * c - ax * nz * s + ay * k;
+      const Z = nz * c + (ax * ny - ay * nx) * s;
+      const l = Math.hypot(X, Y, Z) || 1;
+      return [X / l, Y / l, Z / l];
+    };
+    [b.nx, b.ny, b.nz] = rot(b.nx, b.ny, b.nz);
+    if (b.stripe) [b.sx, b.sy, b.sz] = rot(b.sx, b.sy, b.sz);
   }
 
   function resetGame() {
     balls = []; shots = 0; score = 0; potted = [];
-    pc = [0, 0]; turn = isDuo() ? duoStarter : 0; firstContact = null; railAfter = false;
+    pc = [0, 0]; grp = [null, null]; isBreak = true; turn = isDuo() ? duoStarter : 0; firstContact = null; railAfter = false;
+    $('subtitle').textContent = isDuo() ? '۸-بال · دو نفره' : '۱۰ توپ · تک‌نفره';
     document.documentElement.classList.toggle('duo', isDuo());
     aiming = false; cueOut = false; strike = null; snapshot = null;
     particles = []; texts = []; drops = [];
@@ -738,16 +760,29 @@
     balls.push(cueBall);
 
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    // تک‌نفره: چیدمان تصادفی. دو نفره: مثل ده‌توپ واقعی — توپ ۱ نوک مثلث، توپ ۱۰ وسط، بقیه تصادفی
-    const order = isDuo()
-      ? (r => [0, r[0], r[1], r[2], 9, r[3], r[4], r[5], r[6], r[7]])(shuffle([1, 2, 3, 4, 5, 6, 7, 8]))
-      : shuffle(COLORS.map((c, i) => i));
-
-    const ax = P.x + P.w * .70, sp = 2 * R + .7, rowH = sp * Math.sqrt(3) / 2;
-    let idx = 0;
-    for (let row = 0; row < 4; row++) for (let j = 0; j <= row; j++) {
-      const n = order[idx++];
-      balls.push(mkBall(ax + row * rowH, CY - row * sp / 2 + j * sp, COLORS[n], n + 1));
+    if (isDuo()) {
+      // ۸-بال: ۱۵ توپ، توپ ۸ وسط مثلث، دو گوشه‌ی انتهایی یکی تمام‌رنگ و یکی راه‌راه، بقیه تصادفی
+      const solids = shuffle([1, 2, 3, 4, 5, 6, 7]), stripes = shuffle([9, 10, 11, 12, 13, 14, 15]);
+      const flip = Math.random() < .5;
+      const c1 = flip ? solids.pop() : stripes.pop(), c2 = flip ? stripes.pop() : solids.pop();
+      const rest = shuffle([...solids, ...stripes]);
+      const order = new Array(15).fill(0);
+      order[4] = 8; order[10] = c1; order[14] = c2;
+      let k = 0; for (let i = 0; i < 15; i++) if (!order[i]) order[i] = rest[k++];
+      const ax = FOOT_X, sp = 2 * R + .7, rowH = sp * Math.sqrt(3) / 2;
+      let idx = 0;
+      for (let row = 0; row < 5; row++) for (let j = 0; j <= row; j++) {
+        const n = order[idx++];
+        balls.push(mkBall(ax + row * rowH, CY - row * sp / 2 + j * sp, COLORS[(n - 1) % 8], n, false, n > 8));
+      }
+    } else {
+      const order = shuffle(COLORS.map((c, i) => i));
+      const ax = P.x + P.w * .70, sp = 2 * R + .7, rowH = sp * Math.sqrt(3) / 2;
+      let idx = 0;
+      for (let row = 0; row < 4; row++) for (let j = 0; j <= row; j++) {
+        const n = order[idx++];
+        balls.push(mkBall(ax + row * rowH, CY - row * sp / 2 + j * sp, COLORS[n], n + 1));
+      }
     }
     state = 'aim';
     $('win').classList.remove('show');
@@ -948,8 +983,8 @@
   }
 
   /* ================= دو نفره: قوانین و نوبت ================= */
-  function respotTen(ball) {                       // توپ ۱۰ در ضربهٔ خطا سر جای نوک مثلث برمی‌گردد
-    const sx = P.x + P.w * .70, sy = CY, step = 2 * R + 1, maxX = P.x + P.w - R - 2;
+  function respotBall(ball) {                      // توپ ۸ در ضربه‌ی شروع جیب شد: سر جای نوک مثلث برمی‌گردد
+    const sx = FOOT_X, sy = CY, step = 2 * R + 1, maxX = P.x + P.w - R - 2;
     const free = x => !balls.some(o => o !== ball && !o.pocketed && Math.hypot(o.x - x, o.y - sy) < 2 * R + 1);
     let x = sx, ok = free(x);
     for (let k = 1; !ok && sx + k * step < maxX; k++) { x = sx + k * step; ok = free(x); }
@@ -958,24 +993,48 @@
     ball.x = ball.px = x; ball.y = ball.py = sy;
     emit(x, sy, '#ffffff', 14, 130, .5, 0, 2);
   }
+  const GNAME = { solid: 'تمام‌رنگ', stripe: 'راه‌راه' };
   function endShotDuo() {
     const me = turn, you = 1 - turn, n = shotPotted.length;
+    const brk = isBreak; isBreak = false;
+    const mine = grp[me];
+    const mineBefore = mine ? remaining(mine) + shotPotted.filter(o => grpOf(o.b.num) === mine).length : null;
+    const onEight = !!mine && mineBefore === 0;     // همه‌ی توپ‌های گروهش پیش از این ضربه جیب شده بود
+
     let foul = '';
     if (cueOut) foul = 'توپ سفید جیب شد';
     else if (!firstContact) foul = 'توپ سفید به هیچ توپی نخورد';
-    else if (firstContact.num !== lowestAtShot) foul = `اول باید به توپ ${fa(lowestAtShot)} می‌زدی`;
-    else if (n === 0 && !railAfter) foul = 'بعد از برخورد، هیچ توپی به دیواره نخورد';
+    else {
+      const g = grpOf(firstContact.num);
+      if (!mine) { if (g === 'eight') foul = 'در میز باز نباید اول به توپ ۸ بزنی'; }
+      else if (onEight) { if (g !== 'eight') foul = 'حالا باید اول به توپ ۸ بزنی'; }
+      else if (g === 'eight') foul = 'هنوز توپ‌های گروهت تمام نشده؛ اول به توپ ۸ نزن';
+      else if (g !== mine) foul = 'اول باید به توپ‌های گروه خودت بزنی';
+    }
+    if (!foul && n === 0 && !railAfter) foul = 'بعد از برخورد، هیچ توپی به دیواره نخورد';
 
-    const ten = shotPotted.find(o => o.b.num === 10);
-    shotPotted.forEach(o => {
-      if (o.b.num === 10 && foul) return;            // توپ ۱۰ در ضربهٔ خطا جیب نمی‌ماند
-      potted.push({ color: o.b.color, num: o.b.num });
-      if (!foul) pc[me]++;
-    });
+    // توپ ۸
+    const eight = shotPotted.find(o => o.b.num === 8);
+    if (eight) {
+      if (brk) respotBall(eight.b);                   // ضربه‌ی شروع: بدون باخت، توپ ۸ برمی‌گردد
+      else {
+        renderTray();
+        if (!foul && onEight) winDuo(me, 'توپ ۸ را قانونی جیب کرد');
+        else winDuo(you, !onEight ? `${pname(me)} توپ ۸ را زودتر از موعد جیب کرد` : `${pname(me)} توپ ۸ را همراه با خطا جیب کرد`);
+        return;
+      }
+    }
+    shotPotted.forEach(o => { if (o.b.num !== 8) potted.push({ color: o.b.color, num: o.b.num }); });
     renderTray();
 
-    if (!foul && ten) { updateHUD(); winDuo(me); return; }
-    if (foul && ten) respotTen(ten.b);
+    // تعیین گروه‌ها: اولین توپ رنگی که در ضربه‌ی قانونی (بعد از شروع) جیب شود
+    let assigned = false;
+    if (!foul && !mine && !brk) {
+      const first = shotPotted.find(o => o.b.num !== 8);
+      if (first) {
+        grp[me] = grpOf(first.b.num); grp[you] = grp[me] === 'solid' ? 'stripe' : 'solid'; assigned = true;
+      }
+    }
 
     if (foul) {
       turn = you; updateHUD(); sndBad();
@@ -983,17 +1042,19 @@
       startPlace(!cueOut);
       return;
     }
-    if (n > 0) say(`✔ ${pname(me)} دوباره می‌زند`, 'good', 1600);
+    const cont = brk ? n > 0 : shotPotted.some(o => o.b.num !== 8 && grpOf(o.b.num) === grp[me]);
+    if (assigned) say(`🎯 ${pname(me)}: ${GNAME[grp[me]]}  ·  ${pname(you)}: ${GNAME[grp[you]]}`, 'good', 2400);
+    else if (cont) say(`✔ ${pname(me)} دوباره می‌زند`, 'good', 1600);
     else { turn = you; say(`🔁 نوبت ${pname(you)}`, '', 1700); }
     updateHUD();
     state = 'aim';
   }
-  function winDuo(w) {
+  function winDuo(w, reason) {
     state = 'won'; wins[w]++; duoStarter = w;
     $('wTitle').textContent = `🏆 ${pname(w)} برنده شد!`;
     $('wSolo').hidden = true; $('wRecord').hidden = true; document.querySelector('.stars').hidden = true;
     $('wDuo').hidden = false; $('wSeries').hidden = false;
-    $('wDuo').textContent = `${pname(0)}: ${fa(pc[0])} توپ  ·  ${pname(1)}: ${fa(pc[1])} توپ`;
+    $('wDuo').textContent = reason || '';
     $('wSeries').textContent = `نتیجهٔ کلی: ${pname(0)} ${fa(wins[0])} — ${fa(wins[1])} ${pname(1)}`;
     sndWin();
     for (let i = 0; i < 140; i++) {
@@ -1025,7 +1086,10 @@
       for (let i = 0; i < 2; i++) {
         const k = 'p' + (i + 1);
         $(k + 'name').textContent = pname(i);
-        $(k + 'cnt').textContent = fa(pc[i]);
+        const g = grp[i], gi = $(k + 'gi');
+        if (!g) { gi.className = 'gi'; $(k + 'cnt').textContent = '—'; }
+        else if (remaining(g) === 0) { gi.className = 'gi eight'; $(k + 'cnt').textContent = '۸'; }
+        else { gi.className = 'gi ' + g; $(k + 'cnt').textContent = fa(7 - remaining(g)) + '/۷'; }
         $(k + 'chip').classList.toggle('active', state !== 'won' && turn === i);
       }
     }
@@ -1034,7 +1098,8 @@
     const tr = $('tray'); tr.innerHTML = '';
     potted.forEach(p => {
       const d = document.createElement('div'); d.className = 'tb';
-      d.style.background = p.color;
+      d.style.background = (isDuo() && p.num > 8)
+        ? `linear-gradient(#f8fafc 0 26%, ${p.color} 26% 74%, #f8fafc 74%)` : p.color;
       d.innerHTML = '<span>' + p.num + '</span>';
       tr.appendChild(d);
     });
@@ -1051,7 +1116,10 @@
     else if (state === 'place') { s = duo ? `توپ سفید دست ${nm}` : 'توپ سفید را بگذار'; c = '#fbbf24'; }
     else if (state === 'roll' || state === 'strike') { s = 'در حال حرکت…'; c = '#8696b0'; }
     else if (aiming && currentPower() > 0) { s = 'رها کن تا ضربه بخورد'; c = '#7dd3fc'; }
-    else if (duo) { s = `نوبت ${nm}`; c = PCOL[turn]; }
+    else if (duo) {
+      const g = grp[turn];
+      s = `نوبت ${nm}` + (!g ? ' · میز باز' : remaining(g) === 0 ? ' · هدف: توپ ۸' : ` · ${GNAME[g]}`); c = PCOL[turn];
+    }
     else { s = 'آماده — بکش و رها کن'; c = '#4ade80'; }
     if (el.textContent !== s) { el.textContent = s; el.style.color = c; }
   }
@@ -1143,6 +1211,24 @@
   }
 
   /* ================= رسم توپ و چوب ================= */
+  const STRIPE_PX = Math.ceil(2 * R * DPR) + 2;
+  const stripeCv = document.createElement('canvas'); stripeCv.width = stripeCv.height = STRIPE_PX;
+  const stripeCtx = stripeCv.getContext('2d');
+  const stripeImg = stripeCtx.createImageData(STRIPE_PX, STRIPE_PX);
+  const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function paintStripe(b) {                        // کمربند رنگی روی کره‌ی سفید، همراه با چرخش واقعی توپ
+    const S = STRIPE_PX, hs = S / 2, d = stripeImg.data, W_ = .5;
+    const col = b._rgb || (b._rgb = hexRGB(b.color));
+    let p = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++, p += 4) {
+      const u = (i + .5 - hs) / hs, v = (j + .5 - hs) / hs;
+      const d2 = Math.min(1, u * u + v * v), z = Math.sqrt(1 - d2);
+      const dot = Math.abs(b.sx * u + b.sy * v + b.sz * z);
+      const t = Math.max(0, Math.min(1, (W_ - dot) * hs + .5));
+      d[p] = 248 + (col[0] - 248) * t; d[p + 1] = 250 + (col[1] - 250) * t; d[p + 2] = 252 + (col[2] - 252) * t; d[p + 3] = 255;
+    }
+    stripeCtx.putImageData(stripeImg, 0, 0);
+  }
   function drawBall(b, scale, alpha, ox, oy) {
     scale = scale || 1;
     const x = ox === undefined ? b.x : ox, y = oy === undefined ? b.y : oy, r = R * scale;
@@ -1152,7 +1238,8 @@
     ctx.drawImage(shadowSprite, x - SHADOW_HALF * scale, y - SHADOW_HALF * scale, SHADOW_HALF * 2 * scale, SHADOW_HALF * 2 * scale);
 
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.save(); ctx.clip();
-    ctx.fillStyle = b.color; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    if (b.stripe) { paintStripe(b); ctx.drawImage(stripeCv, x - r, y - r, 2 * r, 2 * r); }
+    else { ctx.fillStyle = b.color; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
 
     let nx = b.nx, ny = b.ny, nz = b.nz;
     if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
@@ -1490,12 +1577,13 @@
   // ابزار تست (فقط با ?debug در آدرس)
   if (/[?&]debug\b/.test(location.search)) {
     window.__dbg = {
-      get: () => ({ state, turn, pc: pc.slice(), mode, firstContact: firstContact && firstContact.num, lowestAtShot, left: leftCount() }),
+      get: () => ({ state, turn, pc: pc.slice(), grp: grp.slice(), isBreak, mode, firstContact: firstContact && firstContact.num, lowestAtShot, left: leftCount() }),
       setup(list) {                                  // [{num, x, y}]، num=0 توپ سفید
         balls.forEach(b => { b.pocketed = true; });
         list.forEach(o => { const b = balls.find(q => q.num === o.num); b.pocketed = false; b.x = b.px = o.x; b.y = b.py = o.y; b.vx = b.vy = 0; });
         state = 'aim';
       },
+      set(o) { if ('isBreak' in o) isBreak = o.isBreak; if (o.grp) grp = o.grp; if ('turn' in o) turn = o.turn; updateHUD(); },
       shoot(ux, uy, power) { strike = { t: 0, dur: .01, ux, uy, power }; shots++; state = 'strike'; },
       ball: n => { const b = balls.find(q => q.num === n); return { x: b.x, y: b.y, pocketed: b.pocketed }; },
       pocketX: () => pockets.map(q => ({ x: q.x, y: q.y }))
